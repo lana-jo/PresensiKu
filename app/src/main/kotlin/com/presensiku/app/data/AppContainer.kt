@@ -20,17 +20,24 @@ class AppContainer(context: Context) {
     val clock: AppClock = AppClock()
     val log: AppLog = LogcatAppLog
 
-    private val db: PresensiDb? = runCatching { PresensiDb(createPresensiDriver(context)) }
-        .onFailure {
-            log.error(
-                "AppContainer",
-                "init-db",
-                TraceId.next(),
-                ErrorCode.STORAGE_READ_FAILED.code,
-                it.safeLogDetail(),
-            )
+    private val db: PresensiDb? = runCatching {
+        PresensiDb(createPresensiDriver(context))
+    }.recoverCatching { e ->
+        if (e is android.database.sqlite.SQLiteException || e.message?.contains("SQLiteException") == true) {
+            context.deleteDatabase(DB_NAME)
+            PresensiDb(createPresensiDriver(context))
+        } else {
+            throw e
         }
-        .getOrNull()
+    }.onFailure {
+        log.error(
+            "AppContainer",
+            "init-db",
+            TraceId.next(),
+            ErrorCode.STORAGE_READ_FAILED.code,
+            it.safeLogDetail(),
+        )
+    }.getOrNull()
 
     private val locationProvider = AndroidLocationProvider(context)
 
