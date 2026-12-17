@@ -16,7 +16,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import android.Manifest
+import android.content.pm.PackageManager
 import com.presensiku.app.core.AppClock
 import com.presensiku.app.domain.AttendanceType
 import com.presensiku.app.domain.Formatters
@@ -45,6 +51,15 @@ fun HomeScreen(
     val scope = rememberCoroutineScope()
     val colors = presensiColors()
     val typography = localTypography()
+    val context = LocalContext.current
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) { _ ->
+        scope.launch {
+            val outcome = viewModel.checkIn()
+            showMessage(outcome.message, outcome.success)
+        }
+    }
     var leaveTypeName by rememberSaveable { mutableStateOf("") }
     var showCheckOutDialog by remember { mutableStateOf(false) }
     var checkOutError by remember { mutableStateOf<String?>(null) }
@@ -75,9 +90,27 @@ fun HomeScreen(
             PrimaryButton(
                 text = "Absen Masuk",
                 onClick = {
-                    scope.launch {
-                        val outcome = viewModel.checkIn()
-                        showMessage(outcome.message, outcome.success)
+                    val fineGranted = ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                    ) == PackageManager.PERMISSION_GRANTED
+                    val coarseGranted = ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.ACCESS_COARSE_LOCATION,
+                    ) == PackageManager.PERMISSION_GRANTED
+
+                    if (!fineGranted && !coarseGranted) {
+                        permissionLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION,
+                            ),
+                        )
+                    } else {
+                        scope.launch {
+                            val outcome = viewModel.checkIn()
+                            showMessage(outcome.message, outcome.success)
+                        }
                     }
                 },
                 enabled = !state.saving,

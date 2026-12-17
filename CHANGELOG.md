@@ -12,8 +12,9 @@
   ringkasan jam, koreksi jam/catatan, hapus catatan, serta pengaturan nama,
   target jam kerja, tema, dan hapus semua data. Semua data tersimpan di
   perangkat tanpa akun dan tanpa internet. Referensi: iterasi awal 2026-12-17
-  (repo belum memiliki remote/commit git; akan diisi hash commit saat repo
-  diinisialisasi).
+- Integrasi pelacakan koordinat GPS (latitude & longitude) otomatis saat absen
+  masuk dengan manajemen izin runtime (`ACCESS_FINE_LOCATION` dan
+  `ACCESS_COARSE_LOCATION`) secara mulus. Referensi: commit terkait pelacakan lokasi.
 - Dokumentasi production-ready (R92/R97): PRD, arsitektur, desain, kontrak
   internal, error handling, keamanan, infra, observability, data governance,
   testing guide, runbook, user guide, functions reference, biaya, SLA, mobile.

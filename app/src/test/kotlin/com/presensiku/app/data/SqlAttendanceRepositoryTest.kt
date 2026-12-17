@@ -54,6 +54,19 @@ class SqlAttendanceRepositoryTest {
     }
 
     @Test
+    fun `checkIn mencatat koordinat lokasi GPS dengan benar`() = runBlocking {
+        val locationProvider = object : com.presensiku.app.core.LocationProvider {
+            override suspend fun getCurrentLocation(): com.presensiku.app.core.LocationCoords? {
+                return com.presensiku.app.core.LocationCoords(-6.2000, 106.8166)
+            }
+        }
+        val repo = SqlAttendanceRepository(newDatabase(), clock, NoopAppLog, locationProvider = locationProvider, dispatcher = Dispatchers.Unconfined)
+        val record = okValue(repo.checkIn())
+        assertEquals(-6.2000, record.latitude)
+        assertEquals(106.8166, record.longitude)
+    }
+
+    @Test
     fun `checkIn menolak catatan ganda`() = runBlocking {
         val repo = newRepository(newDatabase())
         okValue(repo.checkIn())
