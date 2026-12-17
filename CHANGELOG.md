@@ -24,7 +24,9 @@
 - Tidak ada (rilis pertama).
 
 ### Fixed
-- Tidak ada (rilis pertama).
+- Pemulihan otomatis (auto-recover) database SQLite jika terjadi perbedaan skema
+  saat peningkatan versi aplikasi, mencegah crash pada perangkat fisik.
+  Referensi: commit a50b37c.
 
 ### Security
 - Privasi bawaan: tanpa izin internet, `allowBackup=false`, log tanpa data
