@@ -1,0 +1,61 @@
+-- Skema PresensiKu: catatan presensi harian + pengaturan aplikasi.
+-- Waktu disimpan sebagai epoch milidetik (UTC); tanggal disimpan sebagai
+-- teks ISO yyyy-MM-dd menurut zona waktu perangkat saat catatan dibuat.
+
+CREATE TABLE attendance (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    date TEXT NOT NULL UNIQUE,
+    type TEXT NOT NULL CHECK (type IN ('HADIR', 'IZIN', 'SAKIT')),
+    checkInAt INTEGER,
+    checkOutAt INTEGER,
+    note TEXT NOT NULL DEFAULT '',
+    latitude REAL,
+    longitude REAL,
+    createdAt INTEGER NOT NULL,
+    updatedAt INTEGER NOT NULL,
+    CHECK (type = 'HADIR' OR (checkInAt IS NULL AND checkOutAt IS NULL)),
+    CHECK (checkOutAt IS NULL OR (checkInAt IS NOT NULL AND checkOutAt > checkInAt))
+);
+
+CREATE TABLE settings (
+    settingKey TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+selectByDate:
+SELECT * FROM attendance WHERE date = ?;
+
+selectById:
+SELECT * FROM attendance WHERE id = ?;
+
+selectByMonth:
+SELECT * FROM attendance
+WHERE date >= ? AND date <= ?
+ORDER BY date DESC;
+
+selectAll:
+SELECT * FROM attendance ORDER BY date DESC;
+
+insertRecord:
+INSERT INTO attendance(date, type, checkInAt, checkOutAt, note, latitude, longitude, createdAt, updatedAt)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateRecord:
+UPDATE attendance
+SET type = ?, checkInAt = ?, checkOutAt = ?, note = ?, latitude = ?, longitude = ?, updatedAt = ?
+WHERE id = ?;
+
+deleteRecord:
+DELETE FROM attendance WHERE id = ?;
+
+deleteAllRecords:
+DELETE FROM attendance;
+
+selectSetting:
+SELECT value FROM settings WHERE settingKey = ?;
+
+putSetting:
+INSERT OR REPLACE INTO settings(settingKey, value) VALUES (?, ?);
+
+deleteAllSettings:
+DELETE FROM settings;
